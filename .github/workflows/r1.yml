@@ -1,0 +1,238 @@
+name: Restricted project checks
+on:
+  push:
+    branches: [exp-pd-heartbeat]
+permissions:
+  contents: read
+concurrency:
+  group: r1-pd-heartbeat
+  cancel-in-progress: true
+jobs:
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make install-test-tools && .tools/bin/failpoint-ctl enable server pkg tests && go test -count=1 -timeout 25m -tags without_dashboard,deadlock ./tests/server/cluster
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: SWAGGER=1 make build && make tools && make check
+  shard-1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=1 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=2 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=3 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=4 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=5 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=6 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=7 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=8 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-9:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=9 JOB_COUNT=10 JOB_PARALLEL=4
+  shard-10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          ref: 144f005c1764e847ed48adaf5dd5cf604c131773
+          persist-credentials: false
+      - name: Verify checked-out source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "144f005c1764e847ed48adaf5dd5cf604c131773"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+          cache: true
+      - shell: bash
+        run: make ci-test-job JOB_INDEX=10 JOB_COUNT=10 JOB_PARALLEL=4
